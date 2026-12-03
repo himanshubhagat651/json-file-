@@ -52,13 +52,49 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
+      - name: Check JitPack and build fallback dependencies if down
+        run: |
+          if curl -sf --max-time 10 "https://jitpack.io/com/github/recloudstream/gradle/-SNAPSHOT/maven-metadata.xml" >/dev/null; then
+            exit 0
+          fi
+
+          echo "JitPack unavailable; building CloudStream Gradle plugin and NiceHttp to mavenLocal..."
+          mkdir -p /tmp/cs-deps && cd /tmp/cs-deps
+
+          git clone --depth 1 --branch v1.2.1 https://github.com/vidstige/jadb.git jadb
+          cd jadb
+          mvn -B -q -DskipTests package
+          mvn -B -q install:install-file \
+            -Dfile=target/jadb-1.2.1-SNAPSHOT.jar \
+            -DgroupId=com.github.vidstige \
+            -DartifactId=jadb \
+            -Dversion=v1.2.1 \
+            -Dpackaging=jar
+
+          cd /tmp/cs-deps
+          git clone --depth 1 https://github.com/recloudstream/gradle.git cs-gradle
+          cd cs-gradle
+          sed -i 's/group = "com.lagradost.cloudstream3"/group = "com.github.recloudstream"\nversion = "local"/' build.gradle.kts
+          sed -i 's|maven("https://jitpack.io")|mavenLocal()|' build.gradle.kts
+          chmod +x gradlew
+          ./gradlew publishToMavenLocal --no-daemon
+
+          cd /tmp/cs-deps
+          git clone --depth 1 --branch 0.4.18 https://github.com/Blatzar/NiceHttp.git nicehttp
+          cd nicehttp
+          sed -i 's/artifactId = "nicehttp"/artifactId = "NiceHttp"/' library/build.gradle.kts
+          chmod +x gradlew
+          ./gradlew :library:publishJitpackPublicationToMavenLocal --no-daemon
+
+          echo "CS_GRADLE_VERSION=local" >> "$GITHUB_ENV"
+          echo "NICEHTTP_VERSION=0.4.18" >> "$GITHUB_ENV"
+
       - name: Build Plugins
         run: |
           cd "$GITHUB_WORKSPACE/src"
           chmod +x gradlew
-          ./gradlew make makePluginsJson ensureJarCompatibility
+          ./gradlew make makePluginsJson --no-daemon
           find . -maxdepth 3 -path "*/build/*.cs3" -exec cp {} "$GITHUB_WORKSPACE/builds/" \;
-          find . -maxdepth 3 -path "*/build/*.jar" -exec cp {} "$GITHUB_WORKSPACE/builds/" \;
           cp build/plugins.json "$GITHUB_WORKSPACE/builds/"
           cp repo.json "$GITHUB_WORKSPACE/builds/" 2>/dev/null || true
 

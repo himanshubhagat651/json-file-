@@ -16,5 +16,4 @@ cloudstream {
     tvTypes = listOf("Movie", "TvSeries", "Anime", "AsianDrama")
     language = "en"
     iconUrl = "https://www.google.com/s2/favicons?domain=web.screenscape.fun&sz=%size%"
-    isCrossPlatform = true
 }

@@ -17,7 +17,6 @@
     "internalName": "ScreenScapeProvider",
     "description": "Stream Movies, TV Series, Anime, K-Dramas, and Indian Cinema from ScreenScape (web.screenscape.fun).",
     "url": "https://raw.githubusercontent.com/himanshubhagat651/json-file-/builds/ScreenScapeProvider.cs3",
-    "jarUrl": "https://raw.githubusercontent.com/himanshubhagat651/json-file-/builds/ScreenScapeProvider.jar",
     "name": "ScreenScape",
     "language": "en"
   }

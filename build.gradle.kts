@@ -4,24 +4,32 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 buildscript {
+    val csGradleVersion = System.getenv("CS_GRADLE_VERSION") ?: "-SNAPSHOT"
     repositories {
+        mavenLocal()
         google()
         mavenCentral()
-        maven("https://jitpack.io")
+        if (csGradleVersion != "local") {
+            maven("https://jitpack.io")
+        }
     }
 
     dependencies {
         classpath("com.android.tools.build:gradle:8.7.3")
-        classpath("com.github.recloudstream:gradle:-SNAPSHOT")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0")
+        classpath("com.github.recloudstream:gradle:$csGradleVersion")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20")
     }
 }
 
 allprojects {
+    val csGradleVersion = System.getenv("CS_GRADLE_VERSION") ?: "-SNAPSHOT"
     repositories {
+        mavenLocal()
         google()
         mavenCentral()
-        maven("https://jitpack.io")
+        if (csGradleVersion != "local") {
+            maven("https://jitpack.io")
+        }
     }
 }
 
@@ -67,11 +75,13 @@ subprojects {
     }
 
     dependencies {
+        val cloudstream by configurations
         val implementation by configurations
 
-        implementation("com.github.recloudstream.cloudstream:library:-SNAPSHOT")
+        cloudstream("com.lagradost:cloudstream3:pre-release")
         implementation(kotlin("stdlib"))
-        implementation("com.github.Blatzar:NiceHttp:0.4.11")
+        val niceHttpVersion = System.getenv("NICEHTTP_VERSION") ?: "0.4.18"
+        implementation("com.github.Blatzar:NiceHttp:$niceHttpVersion")
         implementation("org.jsoup:jsoup:1.18.3")
         // Do not bump Jackson above 2.13.1 for Android compatibility
         implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.13.1")
