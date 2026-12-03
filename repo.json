@@ -1,6 +1,7 @@
 {
   "name": "ScreenScape CloudStream Repository",
   "description": "CloudStream 3 extension repository for ScreenScape (web.screenscape.fun) — Movies, TV Series, Anime, K-Dramas, and Indian Cinema.",
+  "iconUrl": "https://www.google.com/s2/favicons?domain=web.screenscape.fun&sz=%size%",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/himanshubhagat651/json-file-/builds/plugins.json"
