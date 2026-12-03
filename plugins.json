@@ -1,0 +1,24 @@
+[
+  {
+    "iconUrl": "https://www.google.com/s2/favicons?domain=web.screenscape.fun&sz=%size%",
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/himanshubhagat651/json-file-",
+    "status": 1,
+    "authors": [
+      "Himanshu"
+    ],
+    "tvTypes": [
+      "Movie",
+      "TvSeries",
+      "Anime",
+      "AsianDrama"
+    ],
+    "version": 1,
+    "internalName": "ScreenScapeProvider",
+    "description": "Stream Movies, TV Series, Anime, K-Dramas, and Indian Cinema from ScreenScape (web.screenscape.fun).",
+    "url": "https://raw.githubusercontent.com/himanshubhagat651/json-file-/builds/ScreenScapeProvider.cs3",
+    "jarUrl": "https://raw.githubusercontent.com/himanshubhagat651/json-file-/builds/ScreenScapeProvider.jar",
+    "name": "ScreenScape",
+    "language": "en"
+  }
+]
