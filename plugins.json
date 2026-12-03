@@ -1,10 +1,10 @@
 [
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=web.screenscape.fun&sz=%size%",
-        "fileHash": "sha256-ffe9e82895ff50e1aac4560c4856328a5db2b7831e930cdaffb4284357c31b85",
+        "fileHash": "sha256-22c33c0b7ce36f4eb29247c2b06a560fa6cd9e9a583713b53a4b2b177930555f",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/himanshubhagat651/json-file-",
-        "fileSize": 48597,
+        "fileSize": 50739,
         "status": 1,
         "language": "en",
         "authors": [
@@ -16,7 +16,7 @@
             "Anime",
             "AsianDrama"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "ScreenScapeProvider",
         "description": "Stream Movies, TV Series, Anime, K-Dramas, and Indian Cinema from ScreenScape (web.screenscape.fun).",
         "url": "https://raw.githubusercontent.com/himanshubhagat651/json-file-/builds/ScreenScapeProvider.cs3",
