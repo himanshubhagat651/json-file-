@@ -45,6 +45,7 @@ class ScreenScapeProvider : MainAPI() {
     override val hasMainPage = true
     override val hasQuickSearch = false
     override val usesWebView = true
+    override val getMainPageTimeoutMs: Long = 45_000L
 
     override val supportedTypes = setOf(
         TvType.Movie,
@@ -91,27 +92,87 @@ class ScreenScapeProvider : MainAPI() {
     )
 
     override val mainPage = mainPageOf(
+        // Core Spotlight & Feeds
         "api/movies/trending" to "Trending Movies",
         "api/tv/trending" to "Trending TV Series",
+        "api/movies/now-playing" to "Now Playing",
+        "api/movies/upcoming" to "Upcoming & New Releases",
         "api/movies/popular" to "Popular Movies",
         "api/tv/popular" to "Popular TV Series",
-        "api/movies/now-playing" to "Now Playing",
         "api/movies/top-rated" to "Top Rated Movies",
         "api/tv/top-rated" to "Top Rated TV Series",
+
+        // Curated Collections & Universes
         "api/lists/1" to "Anime Series",
-        "api/languages/discover?lang=ja&type=movie" to "Anime Movies",
-        "api/lists/3" to "K-Drama & Korean",
+        "api/languages/discover?lang=ja&type=movie" to "Anime & Japanese Movies",
+        "api/lists/3" to "Korean Drama & Movies",
+        "api/lists/2" to "The Marvel Universe",
+        "api/lists/4" to "The DC Universe",
+
+        // Indian Regional Cinema & Web Series
         "api/languages/discover?lang=hi&type=movie" to "Hindi Movies",
         "api/languages/discover?lang=hi&type=tv" to "Hindi Web Series",
-        "api/lists/2" to "Marvel Universe",
-        "api/lists/4" to "DC Universe"
+        "api/languages/discover?lang=ta&type=movie" to "Tamil Movies",
+        "api/languages/discover?lang=te&type=movie" to "Telugu Movies",
+        "api/languages/discover?lang=ml&type=movie" to "Malayalam Movies",
+        "api/languages/discover?lang=kn&type=movie" to "Kannada Movies",
+        "api/languages/discover?lang=bn&type=movie" to "Bengali Movies",
+        "api/languages/discover?lang=mr&type=movie" to "Marathi Movies",
+        "api/languages/discover?lang=pa&type=movie" to "Punjabi Movies",
+
+        // Movie Genres
+        "api/genres/discover?id=28&type=movie" to "Action Movies",
+        "api/genres/discover?id=35&type=movie" to "Comedy Movies",
+        "api/genres/discover?id=27&type=movie" to "Horror Movies",
+        "api/genres/discover?id=878&type=movie" to "Sci-Fi Movies",
+        "api/genres/discover?id=10749&type=movie" to "Romance Movies",
+        "api/genres/discover?id=53&type=movie" to "Thriller Movies",
+        "api/genres/discover?id=16&type=movie" to "Animation Movies",
+        "api/genres/discover?id=80&type=movie" to "Crime Movies",
+        "api/genres/discover?id=18&type=movie" to "Drama Movies",
+
+        // TV Series Genres
+        "api/genres/discover?id=10759&type=tv" to "Action & Adventure TV",
+        "api/genres/discover?id=10765&type=tv" to "Sci-Fi & Fantasy TV",
+        "api/genres/discover?id=18&type=tv" to "Drama TV Series",
+        "api/genres/discover?id=35&type=tv" to "Comedy TV Series",
+        "api/genres/discover?id=80&type=tv" to "Crime TV Series",
+        "api/genres/discover?id=16&type=tv" to "Animation & Anime TV",
+
+        // International Cinema & TV Languages
+        "api/languages/discover?lang=en&type=movie" to "English Movies",
+        "api/languages/discover?lang=en&type=tv" to "English TV Series",
+        "api/languages/discover?lang=ko&type=movie" to "Korean Movies",
+        "api/languages/discover?lang=ko&type=tv" to "Korean TV Series",
+        "api/languages/discover?lang=ja&type=tv" to "Japanese TV Series",
+        "api/languages/discover?lang=es&type=movie" to "Spanish Movies",
+        "api/languages/discover?lang=es&type=tv" to "Spanish TV Series",
+        "api/languages/discover?lang=fr&type=movie" to "French Movies",
+        "api/languages/discover?lang=fr&type=tv" to "French TV Series",
+        "api/languages/discover?lang=de&type=movie" to "German Movies",
+        "api/languages/discover?lang=de&type=tv" to "German TV Series",
+        "api/languages/discover?lang=it&type=movie" to "Italian Movies",
+        "api/languages/discover?lang=it&type=tv" to "Italian TV Series",
+        "api/languages/discover?lang=zh&type=movie" to "Chinese Movies",
+        "api/languages/discover?lang=zh&type=tv" to "Chinese TV Series",
+        "api/languages/discover?lang=pt&type=movie" to "Portuguese Movies",
+        "api/languages/discover?lang=pt&type=tv" to "Portuguese TV Series",
+        "api/languages/discover?lang=ru&type=movie" to "Russian Movies",
+        "api/languages/discover?lang=ru&type=tv" to "Russian TV Series",
+        "api/languages/discover?lang=tr&type=movie" to "Turkish Movies",
+        "api/languages/discover?lang=tr&type=tv" to "Turkish TV Series",
+        "api/languages/discover?lang=ar&type=movie" to "Arabic Movies",
+        "api/languages/discover?lang=ar&type=tv" to "Arabic TV Series"
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val separator = if (request.data.contains("?")) "&" else "?"
         val url = "$mainUrl/${request.data}${separator}page=$page"
-        val responseText = app.get(url, headers = defaultHeaders).text
-        val parsed = tryParseJson<ScreenScapeListResponse>(responseText)
+
+        val parsed = runCatching {
+            val responseText = app.get(url, headers = defaultHeaders).text
+            tryParseJson<ScreenScapeListResponse>(responseText)
+        }.onFailure { logError(it) }.getOrNull()
             ?: return newHomePageResponse(request, emptyList(), false)
 
         val isTvEndpoint = request.data.contains("/tv/") ||
@@ -327,7 +388,7 @@ class ScreenScapeProvider : MainAPI() {
         val resolver = WebViewResolver(
             interceptUrl = Regex("""^$"""),
             additionalUrls = listOf(
-                Regex("""(?i)(?:\.m3u8|%2em3u8|/m3u8|\.mpd|%2empd|/mp4-proxy|/api/servers/qsply/proxy|\.(?:mp4|mkv)(?:\?|$))""")
+                Regex("""(?i)(?:\.m3u8|%2em3u8|/m3u8|\.mpd|%2empd|/mp4-proxy|/api/servers/qsply/proxy|proxyss\.kuronix\.app/api/bisbek|\.workers\.dev/|\.(?:mp4|mkv)(?:\?|$))""")
             ),
             userAgent = null,
             useOkhttp = false,
@@ -352,10 +413,13 @@ class ScreenScapeProvider : MainAPI() {
 
             val lower = streamUrl.lowercase()
             val linkType = when {
-                lower.contains(".mpd") || lower.contains("%2empd") -> ExtractorLinkType.DASH
+                lower.contains(".mpd") || lower.contains("%2empd") ||
+                    lower.contains("pussy.") || lower.contains("elite.") || lower.contains("vig.lovehate") ->
+                    ExtractorLinkType.DASH
                 lower.contains(".m3u8") || lower.contains("%2em3u8") || lower.contains("/m3u8") ||
-                    lower.contains("/api/servers/qsply/proxy") -> ExtractorLinkType.M3U8
-                else -> ExtractorLinkType.VIDEO
+                    lower.contains("/api/servers/qsply/proxy") || lower.contains("newnf.") || lower.contains("kuronix") ->
+                    ExtractorLinkType.M3U8
+                else -> null
             }
 
             val reqHeaders = buildMap {
@@ -441,11 +505,12 @@ class ScreenScapeProvider : MainAPI() {
 
     private fun isPlayableStreamUrl(url: String): Boolean {
         val lower = url.lowercase()
-        val ignoredExtensions = listOf(
+        val ignoredFragments = listOf(
             ".js", ".css", ".png", ".jpg", ".jpeg", ".webp",
-            ".woff", ".woff2", ".ttf", ".svg", ".ico", ".vtt", ".srt"
+            ".woff", ".woff2", ".ttf", ".svg", ".ico", ".vtt", ".srt",
+            ".ts", ".m4s", ".aac", ".key", "/_next/", "/api/ads"
         )
-        if (ignoredExtensions.any { lower.contains(it) } || lower.contains("/_next/")) {
+        if (ignoredFragments.any { lower.contains(it) }) {
             return false
         }
         return lower.contains(".m3u8") ||
@@ -455,6 +520,8 @@ class ScreenScapeProvider : MainAPI() {
             lower.contains("%2empd") ||
             lower.contains("/mp4-proxy") ||
             lower.contains("/api/servers/qsply/proxy") ||
+            lower.contains("proxyss.kuronix.app/api/bisbek") ||
+            lower.contains(".workers.dev/") ||
             Regex("""\.(?:mp4|mkv)(?:\?|$)""").containsMatchIn(lower)
     }
 
@@ -462,6 +529,8 @@ class ScreenScapeProvider : MainAPI() {
         defaultIsTv: Boolean = false,
         endpointHint: String = ""
     ): SearchResponse? {
+        if (mediaType == "person") return null
+
         val itemId = id ?: return null
         val displayTitle = title?.takeIf { it.isNotBlank() }
             ?: name?.takeIf { it.isNotBlank() }
@@ -483,7 +552,9 @@ class ScreenScapeProvider : MainAPI() {
         val isAnime = endpointHint == "api/lists/1" ||
             endpointHint.contains("lang=ja") ||
             (originalLanguage == "ja" && (genreIds?.contains(16) == true))
-        val isKorean = endpointHint == "api/lists/3" || originalLanguage == "ko"
+        val isKorean = endpointHint == "api/lists/3" ||
+            endpointHint.contains("lang=ko") ||
+            originalLanguage == "ko"
 
         val tvType = when {
             isAnime -> if (isTv) TvType.Anime else TvType.AnimeMovie

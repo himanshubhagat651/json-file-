@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 cloudstream {
     description = "Stream Movies, TV Series, Anime, K-Dramas, and Indian Cinema from ScreenScape (web.screenscape.fun)."

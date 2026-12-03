@@ -13,7 +13,7 @@
       "Anime",
       "AsianDrama"
     ],
-    "version": 1,
+    "version": 2,
     "internalName": "ScreenScapeProvider",
     "description": "Stream Movies, TV Series, Anime, K-Dramas, and Indian Cinema from ScreenScape (web.screenscape.fun).",
     "url": "https://raw.githubusercontent.com/himanshubhagat651/json-file-/builds/ScreenScapeProvider.cs3",
